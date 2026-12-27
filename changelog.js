@@ -10,6 +10,17 @@ window.HRP_CHANGELOG = (function () {
 
   return [
     {
+      version: '1.9',
+      date: '2026-12-27',
+      type: 'minor',
+      title: 'Phone layout and drill count',
+      highlights: [
+        'On a phone, adding a drill with a long name no longer makes the whole page scroll sideways.',
+        'The drill count in the introduction and in Help now matches the library: 391 drills.',
+        'Screen readers announce the plan list and the skill filters correctly.'
+      ]
+    },
+    {
       version: '1.8',
       date: '2026-11-02',
       type: 'minor',
