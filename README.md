@@ -23,7 +23,7 @@ computer. There is no cloud and no account.
    expand it.
 2. **Build a plan** — three tabs on the left offer different ways to build
    your plan:
-   - **Browse Drills** — search 368 drills sourced from the Youth Baseball
+   - **Browse Drills** — search 391 drills sourced from the Youth Baseball
      Canada knowledge base, or filter by skill, intensity, age range, or
      level (Introductory through Advanced). Click a card to see full detail
      (purpose, setup, coaching cues, execution steps, common faults,

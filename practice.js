@@ -83,6 +83,7 @@
     }
 
     const ALL_DRILLS = window.DRILLS_DATA.drills;
+    document.querySelectorAll('[data-drill-count]').forEach(function (n) { n.textContent = ALL_DRILLS.length; });
     const ALL_PLANS  = window.DRILLS_DATA.plans || [];
 
     // Index plans by id for quick lookup
@@ -739,6 +740,8 @@
       if (!container) return;
 
       container.innerHTML = '';
+      // A list must hold list items: with no drills yet it is only a labelled group.
+      container.setAttribute('role', planItems.length ? 'list' : 'group');
 
       if (!planItems.length) {
         const empty = document.createElement('div');
@@ -1176,6 +1179,7 @@
         tab.type = 'button';
         tab.className = 'pplan-tab' + (sk === (activeSkill || 'all') ? ' active' : '');
         tab.textContent = sk === 'all' ? 'All' : capitalize(sk);
+        tab.setAttribute('aria-pressed', String(sk === (activeSkill || 'all')));
         tab.setAttribute('aria-label', 'Show ' + (sk === 'all' ? 'all plans' : sk + ' plans'));
         tab.addEventListener('click', function () { renderPlanGallery(sk); });
         tabsEl.appendChild(tab);

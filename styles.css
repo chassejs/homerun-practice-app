@@ -118,7 +118,9 @@ p { margin: 0.4em 0; }
 .nav-btn-readme.active { background: #fff; color: var(--brand-navy); }
 
 /* ---------------- Main / views ---------------- */
-#app-main { padding: 1rem; max-width: 1400px; margin: 0 auto; }
+/* width: main is a flex item, and auto side margins make it as wide as its widest
+   content (a long drill name), which scrolled the whole page sideways on phones. */
+#app-main { width: 100%; min-width: 0; padding: 1rem; max-width: 1400px; margin: 0 auto; }
 .view { display: none; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
 .view.active { display: block; }
 
@@ -301,7 +303,7 @@ a.app-footer-link {
   color: var(--brand-navy);
   text-decoration: underline;
   cursor: pointer;
-  min-height: 0;
+  min-height: 24px;
   border-radius: 0;
 }
 button.app-footer-link:hover,
@@ -372,7 +374,7 @@ body.modal-open { overflow: hidden; }
    horizontal overflow at narrow widths, not any single element's text.
    Harmless at desktop: the 380px column above is a fixed track length,
    which isn't clamped by an item's content-based minimum the way `1fr` is. */
-.practice-left { min-width: 0; }
+.practice-left, .practice-right { min-width: 0; }
 
 /* ---- Panels ---- */
 .practice-panel {
@@ -467,6 +469,7 @@ body.modal-open { overflow: hidden; }
 /* ---- Form helpers inside practice panel ---- */
 .pfield { margin-bottom: 0.65rem; }
 .pfield:last-child { margin-bottom: 0; }
+.pform-two-col > .pfield:last-child { margin-bottom: 0.65rem; } /* keep both columns on one line */
 .pfield label {
   display: block;
   font-size: var(--text-xs);

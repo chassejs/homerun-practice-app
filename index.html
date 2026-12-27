@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Homerun Practice</title>
+<meta name="description" content="Free practice plan builder for baseball coaches: search the drill library, build a timed plan or stations, and print it. Works offline, no account.">
+  <title>Homerun Practice</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#062448">
 <link rel="icon" type="image/png" sizes="32x32" href="brand/icon-32.png">
@@ -31,7 +32,7 @@
   <!-- PRACTICE PLANNER VIEW -->
   <section id="view-planner" class="view active practice-view">
     <h2>Practice Planner</h2>
-    <p class="hint">Browse 368 drills sourced from the Youth Baseball Canada knowledge base. Search, filter by skill or intensity, view full drill details, and assemble a timed practice plan to print or share.</p>
+    <p class="hint">Browse <span data-drill-count>391</span> drills sourced from the Youth Baseball Canada knowledge base. Search, filter by skill or intensity, view full drill details, and assemble a timed practice plan to print or share.</p>
 
     <!-- Practice view layout: two-column on wide screens -->
     <div class="practice-layout">
@@ -188,7 +189,7 @@
 
           <!-- SKILL PLANS -->
           <div class="ptab-panel" id="psec-plans" role="tabpanel" aria-labelledby="ptab-btn-plans">
-            <div class="pplan-tabs" id="pplan-skill-tabs" role="tablist" aria-label="Filter plans by skill"></div>
+            <div class="pplan-tabs" id="pplan-skill-tabs" role="group" aria-label="Filter plans by skill"></div>
             <div class="pplan-gallery" id="pplan-gallery" role="list"></div>
           </div>
 
@@ -242,7 +243,7 @@
           </div>
 
           <!-- Plan items list — reorderable (sequential mode only) -->
-          <div id="practice-plan-items" class="practice-plan-items" aria-label="Practice plan drill list" role="list">
+          <div id="practice-plan-items" class="practice-plan-items" aria-label="Practice plan drill list" role="group">
             <div class="ppempty" id="ppempty">
               <p>No drills added yet.</p>
               <p class="hint">Search <strong>Browse Drills</strong> on the left and click <strong>+ Add</strong> to build your plan.</p>
@@ -268,7 +269,7 @@
 
       <section class="readme-section">
         <h3>What is this app?</h3>
-        <p>Homerun Practice helps coaches build timed baseball practice plans from a library of 368 drills sourced from the Youth Baseball Canada knowledge base. It runs entirely in your browser — no account, no server, no internet required after the first load. All data is saved locally in your browser.</p>
+        <p>Homerun Practice helps coaches build timed baseball practice plans from a library of <span data-drill-count>391</span> drills sourced from the Youth Baseball Canada knowledge base. It runs entirely in your browser — no account, no server, no internet required after the first load. All data is saved locally in your browser.</p>
         <p><strong>Getting started in 3 steps:</strong></p>
         <ol>
           <li>Fill in the <strong>Session Configuration</strong> — team, date, theme, and how much time you have. It starts collapsed — click to expand it.</li>
@@ -425,7 +426,7 @@
 <footer id="app-footer" class="app-footer no-print">
   <span class="app-footer-name">Homerun Practice</span>
   <span class="app-footer-version">v<span id="app-version-label"></span></span>
-  <span class="app-footer-updated">Last updated <time id="app-updated-label" datetime="2026-11-02">2 Nov 2026</time></span>
+  <span class="app-footer-updated">Last updated <time id="app-updated-label" datetime="2026-12-27">27 Dec 2026</time></span>
   <button type="button" id="footer-whats-new" class="app-footer-link">What's new</button>
   <a href="changelog.html" id="footer-changelog" class="app-footer-link">Version history</a>
   <button type="button" id="footer-feedback" class="app-footer-link">Send feedback</button>

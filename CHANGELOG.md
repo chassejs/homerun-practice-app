@@ -4,6 +4,12 @@
 
 Numbering scheme: a minor update adds 0.1; a major update adds 1.0 and resets the minor to 0.
 
+## v1.9 — 2026-12-27 (minor) — Phone layout and drill count
+
+- On a phone, adding a drill with a long name no longer makes the whole page scroll sideways.
+- The drill count in the introduction and in Help now matches the library: 391 drills.
+- Screen readers announce the plan list and the skill filters correctly.
+
 ## v1.8 — 2026-11-02 (minor) — Admin portal and last-updated date
 
 - The footer shows the date this version was last updated, next to the version number.
