@@ -10,6 +10,30 @@ window.HRP_CHANGELOG = (function () {
 
   return [
     {
+      version: '1.11',
+      date: '2026-12-28',
+      type: 'minor',
+      title: 'Field layout, in-app dialogs, and print dates',
+      highlights: [
+        'On a phone, the drill library starts higher: filters scroll in one row and age/level stay side by side.',
+        'Save, clear, delete, and import now use in-app dialogs instead of the browser prompt boxes.',
+        'Status messages appear under the header so they no longer cover the practice plan.',
+        'Printed plans show a readable date, and drill detail badges use distinct age and duration colours.'
+      ]
+    },
+    {
+      version: '1.10',
+      date: '2026-12-28',
+      type: 'minor',
+      title: 'Stations layout, modal access, and dugout tap targets',
+      highlights: [
+        'Stations mode now hides the sequential drill list, so the plan panel shows one layout at a time.',
+        'Load, drill detail, feedback, and What\'s New dialogs close with Escape, keep keyboard focus inside, and lock background scrolling.',
+        'Buttons, filters, and plan controls are larger for phone and dugout use, durations use aligned figures, and motion is reduced when the device asks for it.',
+        'Offline install now includes the drill video list and app icons.'
+      ]
+    },
+    {
       version: '1.9',
       date: '2026-12-27',
       type: 'minor',

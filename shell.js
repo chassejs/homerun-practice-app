@@ -10,7 +10,10 @@
 
   function showView(viewName) {
     Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
-      b.classList.toggle('active', b.getAttribute('data-view') === viewName);
+      var isActive = b.getAttribute('data-view') === viewName;
+      b.classList.toggle('active', isActive);
+      if (isActive) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
     });
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) {
       v.classList.toggle('active', v.id === 'view-' + viewName);
