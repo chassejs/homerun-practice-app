@@ -22,7 +22,7 @@
     <span class="app-bar-sub">Practice Planner</span>
   </div>
   <nav class="app-nav" aria-label="Main navigation">
-    <button type="button" class="nav-btn active" data-view="planner">Practice Planner</button>
+    <button type="button" class="nav-btn active" data-view="planner" aria-current="page">Practice Planner</button>
     <button type="button" class="nav-btn nav-btn-readme" data-view="help">Help &amp; Guide</button>
   </nav>
 </header>
@@ -42,9 +42,9 @@
 
         <!-- SESSION CONFIG -->
         <div class="practice-panel">
-          <div class="practice-panel-head collapsed" data-psection="session">
+          <div class="practice-panel-head collapsed" data-psection="session" role="button" tabindex="0" aria-expanded="false" aria-controls="psec-session">
             <span>Session Configuration</span>
-            <span class="pchevron">&#9660;</span>
+            <span class="pchevron" aria-hidden="true">&#9660;</span>
           </div>
           <div class="practice-panel-body collapsed" id="psec-session">
             <div class="pform-two-col">
@@ -144,7 +144,7 @@
               <button type="button" class="pchip pchip-high" data-intensity="high">High</button>
             </div>
             <!-- Age + Level filters -->
-            <div class="pform-two-col" style="margin-top:0.5rem">
+            <div class="pform-two-col pform-filters" style="margin-top:0.5rem">
               <div class="pfield">
                 <label for="pp-age-filter">Age Range</label>
                 <select id="pp-age-filter">
@@ -168,13 +168,13 @@
               </div>
               <div class="pfield" style="display:flex;align-items:flex-end;padding-bottom:0.1rem">
                 <label style="display:flex;align-items:center;gap:0.4rem;font-weight:normal;font-size:var(--text-sm);cursor:pointer;text-transform:none">
-                  <input type="checkbox" id="pp-show-all-ages" style="width:15px;height:15px">
+                  <input type="checkbox" id="pp-show-all-ages">
                   Show all ages
                 </label>
               </div>
               <div class="pfield" style="display:flex;align-items:flex-end;padding-bottom:0.1rem">
                 <label style="display:flex;align-items:center;gap:0.4rem;font-weight:normal;font-size:var(--text-sm);cursor:pointer;text-transform:none">
-                  <input type="checkbox" id="pp-has-video" style="width:15px;height:15px">
+                  <input type="checkbox" id="pp-has-video">
                   🎥 Has video only
                 </label>
               </div>
@@ -426,7 +426,7 @@
 <footer id="app-footer" class="app-footer no-print">
   <span class="app-footer-name">Homerun Practice</span>
   <span class="app-footer-version">v<span id="app-version-label"></span></span>
-  <span class="app-footer-updated">Last updated <time id="app-updated-label" datetime="2026-12-27">27 Dec 2026</time></span>
+  <span class="app-footer-updated">Last updated <time id="app-updated-label" datetime="2026-12-28">28 Dec 2026</time></span>
   <button type="button" id="footer-whats-new" class="app-footer-link">What's new</button>
   <a href="changelog.html" id="footer-changelog" class="app-footer-link">Version history</a>
   <button type="button" id="footer-feedback" class="app-footer-link">Send feedback</button>

@@ -10,6 +10,7 @@ window.HRP_MODAL = (function () {
   var box = null;
   var returnFocus = null;
   var dismissBound = false;
+  var closeHandler = null;
 
   var FOCUSABLE = 'button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -59,6 +60,19 @@ window.HRP_MODAL = (function () {
       var key = e.key || e.keyCode;
       if ((key === 'Escape' || key === 'Esc' || key === 27) && isOpen()) {
         close();
+        return;
+      }
+      if (!isOpen() || (e.key !== 'Tab' && e.keyCode !== 9)) return;
+      var focusables = getFocusable();
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     });
   }
@@ -91,6 +105,7 @@ window.HRP_MODAL = (function () {
     var title = options.title || '';
     var titleId = options.titleId || 'util-modal-title';
     var build = options.build;
+    closeHandler = typeof options.onClose === 'function' ? options.onClose : null;
 
     ensureOverlay();
     if (!overlay || !box) return;
@@ -130,7 +145,10 @@ window.HRP_MODAL = (function () {
     overlay.classList.add('hidden');
     box.innerHTML = '';
     if (typeof document !== 'undefined' && document.body) {
-      document.body.classList.remove('modal-open');
+      var stillOpen = Array.prototype.some.call(document.querySelectorAll('.modal-overlay'), function (el) {
+        return !el.classList.contains('hidden');
+      });
+      if (!stillOpen) document.body.classList.remove('modal-open');
     }
     if (
       returnFocus &&
@@ -142,16 +160,133 @@ window.HRP_MODAL = (function () {
       returnFocus.focus();
     }
     returnFocus = null;
+    if (closeHandler) {
+      var cb = closeHandler;
+      closeHandler = null;
+      cb();
+    }
   }
 
   function isOpen() {
     return !!(overlay && overlay.classList && !overlay.classList.contains('hidden'));
   }
 
+  function confirmDialog(options) {
+    options = options || {};
+    return new Promise(function (resolve) {
+      var settled = false;
+      function finish(value) {
+        if (settled) return;
+        settled = true;
+        resolve(!!value);
+      }
+      open({
+        title: options.title || 'Please confirm',
+        titleId: options.titleId || 'util-confirm-title',
+        onClose: function () { finish(false); },
+        build: function (modalBox, api) {
+          modalBox.appendChild(el('p', { class: 'modal-copy', text: options.message || '' }));
+          var actions = el('div', { class: 'modal-actions' });
+          if (options.cancel !== false) {
+            var cancelBtn = el('button', {
+              type: 'button',
+              class: 'btn-secondary',
+              text: options.cancelLabel || 'Cancel'
+            });
+            cancelBtn.addEventListener('click', function () {
+              finish(false);
+              close();
+            });
+            actions.appendChild(cancelBtn);
+          }
+          var okBtn = el('button', {
+            type: 'button',
+            class: options.danger ? 'btn-danger' : '',
+            text: options.okLabel || 'Continue'
+          });
+          okBtn.addEventListener('click', function () {
+            finish(true);
+            close();
+          });
+          actions.appendChild(okBtn);
+          modalBox.appendChild(actions);
+        }
+      });
+    });
+  }
+
+  function alertDialog(message, title) {
+    return confirmDialog({
+      title: title || 'Notice',
+      message: message,
+      cancel: false,
+      okLabel: 'OK'
+    });
+  }
+
+  function promptDialog(options) {
+    options = options || {};
+    return new Promise(function (resolve) {
+      var settled = false;
+      function finish(value) {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      }
+      open({
+        title: options.title || 'Enter a name',
+        titleId: options.titleId || 'util-prompt-title',
+        onClose: function () { finish(null); },
+        build: function (modalBox, api) {
+          if (options.message) {
+            modalBox.appendChild(el('p', { class: 'modal-copy', text: options.message }));
+          }
+          var field = el('div', { class: 'pfield' });
+          var inputId = 'util-prompt-input';
+          field.appendChild(el('label', { for: inputId, text: options.label || 'Name' }));
+          var input = el('input', {
+            type: 'text',
+            id: inputId,
+            value: options.defaultValue || '',
+            autocomplete: 'off'
+          });
+          field.appendChild(input);
+          modalBox.appendChild(field);
+          var actions = el('div', { class: 'modal-actions' });
+          var cancelBtn = el('button', { type: 'button', class: 'btn-secondary', text: 'Cancel' });
+          var okBtn = el('button', { type: 'button', text: options.okLabel || 'Save' });
+          function submit() {
+            var value = String(input.value || '').replace(/^\s+|\s+$/g, '');
+            finish(value || options.emptyValue || '');
+            close();
+          }
+          cancelBtn.addEventListener('click', function () {
+            finish(null);
+            close();
+          });
+          okBtn.addEventListener('click', submit);
+          input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              submit();
+            }
+          });
+          actions.appendChild(cancelBtn);
+          actions.appendChild(okBtn);
+          modalBox.appendChild(actions);
+          setTimeout(function () { input.focus(); input.select(); }, 0);
+        }
+      });
+    });
+  }
+
   return {
     el: el,
     open: open,
     close: close,
-    isOpen: isOpen
+    isOpen: isOpen,
+    confirm: confirmDialog,
+    alert: alertDialog,
+    prompt: promptDialog
   };
 }());
