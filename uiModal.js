@@ -59,6 +59,19 @@ window.HRP_MODAL = (function () {
       var key = e.key || e.keyCode;
       if ((key === 'Escape' || key === 'Esc' || key === 27) && isOpen()) {
         close();
+        return;
+      }
+      if (!isOpen() || (e.key !== 'Tab' && e.keyCode !== 9)) return;
+      var focusables = getFocusable();
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     });
   }

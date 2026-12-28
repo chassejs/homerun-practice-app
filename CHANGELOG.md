@@ -4,6 +4,13 @@
 
 Numbering scheme: a minor update adds 0.1; a major update adds 1.0 and resets the minor to 0.
 
+## v1.10 — 2026-12-28 (minor) — Stations layout, modal access, and dugout tap targets
+
+- Stations mode now hides the sequential drill list, so the plan panel shows one layout at a time.
+- Load, drill detail, feedback, and What's New dialogs close with Escape, keep keyboard focus inside, and lock background scrolling.
+- Buttons, filters, and plan controls are larger for phone and dugout use, durations use aligned figures, and motion is reduced when the device asks for it.
+- Offline install now includes the drill video list and app icons.
+
 ## v1.9 — 2026-12-27 (minor) — Phone layout and drill count
 
 - On a phone, adding a drill with a long name no longer makes the whole page scroll sideways.

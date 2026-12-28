@@ -7,7 +7,7 @@
 // precache forever, no matter what else shipped. Bump it every release
 // alongside APP_VERSION (checklist in docs/VERSIONING.md; enforced by the
 // "sw.js CACHE" test in tests/versionCompat.test.js).
-const CACHE = 'homerun-practice-v1.9';
+const CACHE = 'homerun-practice-v1.10';
 const ASSETS = [
   '/',
   '/index.html',
@@ -22,9 +22,12 @@ const ASSETS = [
   '/shell.js',
   '/practice.js',
   '/src/drills-data.js',
+  '/src/drill-videos-data.js',
   '/styles.css',
   '/brand/crest.png',
+  '/brand/icon-32.png',
   '/brand/icon-180.png',
+  '/brand/icon-512.png',
   '/manifest.json'
 ];
 

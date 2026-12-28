@@ -10,6 +10,18 @@ window.HRP_CHANGELOG = (function () {
 
   return [
     {
+      version: '1.10',
+      date: '2026-12-28',
+      type: 'minor',
+      title: 'Stations layout, modal access, and dugout tap targets',
+      highlights: [
+        'Stations mode now hides the sequential drill list, so the plan panel shows one layout at a time.',
+        'Load, drill detail, feedback, and What\'s New dialogs close with Escape, keep keyboard focus inside, and lock background scrolling.',
+        'Buttons, filters, and plan controls are larger for phone and dugout use, durations use aligned figures, and motion is reduced when the device asks for it.',
+        'Offline install now includes the drill video list and app icons.'
+      ]
+    },
+    {
       version: '1.9',
       date: '2026-12-27',
       type: 'minor',

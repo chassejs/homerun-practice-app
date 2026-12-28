@@ -352,6 +352,35 @@
     // Track the element focused before the modal opened so focus can be
     // restored on close (accessibility).
     let detailPrevFocus = null;
+    let loadPrevFocus = null;
+
+    function anyOverlayOpen() {
+      return Array.prototype.some.call(document.querySelectorAll('.modal-overlay'), function (el) {
+        return !el.classList.contains('hidden');
+      });
+    }
+
+    function syncModalLock() {
+      if (!document.body) return;
+      document.body.classList.toggle('modal-open', anyOverlayOpen());
+    }
+
+    function trapFocusIn(container, e) {
+      if (e.key !== 'Tab' || !container) return;
+      const focusable = container.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
 
     function openDrillDetail(drillId) {
       const drill = getDrillById(drillId);
@@ -578,9 +607,11 @@
       box.appendChild(footer);
 
       overlay.classList.remove('hidden');
+      syncModalLock();
       closeBtn.focus();
 
       // Trap focus inside modal
+      overlay.removeEventListener('keydown', trapDetailFocus);
       overlay.addEventListener('keydown', trapDetailFocus);
     }
 
@@ -603,6 +634,7 @@
         overlay.classList.add('hidden');
         overlay.removeEventListener('keydown', trapDetailFocus);
       }
+      syncModalLock();
       // Restore focus to the element (drill card) that opened the modal.
       if (detailPrevFocus && typeof detailPrevFocus.focus === 'function') {
         try { detailPrevFocus.focus(); } catch (e) { /* element may be gone */ }
@@ -1157,7 +1189,10 @@
       if (left) left.textContent = total + ' min used';
       if (right) right.textContent = Math.max(0, budget - total) + ' min remaining';
 
-      updateFooter(total, planItems.length);
+      const count = planMode === 'stations'
+        ? stations.reduce(function (s, st) { return s + st.drillIds.length; }, 0)
+        : planItems.length;
+      updateFooter(total, count);
     }
 
     // ── Skill-focused plans gallery ────────────────────────────────────────
@@ -1395,6 +1430,7 @@
       const box     = document.getElementById('modal-box');
       if (!overlay || !box) return;
 
+      loadPrevFocus = document.activeElement;
       box.innerHTML = '';
 
       const title = document.createElement('h3');
@@ -1416,6 +1452,10 @@
         actions.appendChild(closeBtn);
         box.appendChild(actions);
         overlay.classList.remove('hidden');
+        overlay.removeEventListener('keydown', trapLoadFocus);
+        overlay.addEventListener('keydown', trapLoadFocus);
+        syncModalLock();
+        closeBtn.focus();
         return;
       }
 
@@ -1518,13 +1558,35 @@
       box.appendChild(actions);
 
       overlay.classList.remove('hidden');
+      overlay.removeEventListener('keydown', trapLoadFocus);
+      overlay.addEventListener('keydown', trapLoadFocus);
+      syncModalLock();
+      const firstAction = box.querySelector('button');
+      if (firstAction) firstAction.focus();
+    }
+
+    function trapLoadFocus(e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLoadModal();
+        return;
+      }
+      trapFocusIn(document.getElementById('modal-box'), e);
     }
 
     function closeLoadModal() {
       const overlay = document.getElementById('modal-overlay');
-      if (overlay) overlay.classList.add('hidden');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.removeEventListener('keydown', trapLoadFocus);
+      }
       const box = document.getElementById('modal-box');
       if (box) box.innerHTML = '';
+      syncModalLock();
+      if (loadPrevFocus && typeof loadPrevFocus.focus === 'function') {
+        try { loadPrevFocus.focus(); } catch (e) { /* element may be gone */ }
+      }
+      loadPrevFocus = null;
     }
 
     // ── Export / Import saved plans ───────────────────────────────────────
@@ -1916,9 +1978,17 @@
         const sectionId = 'psec-' + head.getAttribute('data-psection');
         const body = document.getElementById(sectionId);
         if (!body) return;
-        head.addEventListener('click', function () {
+        function toggleSection() {
           const collapsed = body.classList.toggle('collapsed');
           head.classList.toggle('collapsed', collapsed);
+          head.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        }
+        head.addEventListener('click', toggleSection);
+        head.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleSection();
+          }
         });
       });
     }
@@ -1938,6 +2008,19 @@
           document.querySelectorAll('.ptab-panel').forEach(function (panel) {
             panel.classList.toggle('active', panel.id === 'psec-' + target);
           });
+        });
+        btn.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+          e.preventDefault();
+          const list = Array.prototype.slice.call(tabs);
+          const idx = list.indexOf(btn);
+          let next = idx;
+          if (e.key === 'ArrowRight') next = (idx + 1) % list.length;
+          if (e.key === 'ArrowLeft') next = (idx - 1 + list.length) % list.length;
+          if (e.key === 'Home') next = 0;
+          if (e.key === 'End') next = list.length - 1;
+          list[next].focus();
+          list[next].click();
         });
       });
     }
@@ -2031,6 +2114,12 @@
       if (detailOverlay) {
         detailOverlay.addEventListener('click', function (e) {
           if (e.target === detailOverlay) closeDrillDetail();
+        });
+      }
+      const loadOverlay = document.getElementById('modal-overlay');
+      if (loadOverlay) {
+        loadOverlay.addEventListener('click', function (e) {
+          if (e.target === loadOverlay) closeLoadModal();
         });
       }
     }
