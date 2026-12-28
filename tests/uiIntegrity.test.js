@@ -70,5 +70,18 @@ test('load modal closes on Escape and locks scroll', function () {
   assertEqual(practice.indexOf('closeLoadModal') !== -1, true, 'closeLoadModal');
 });
 
+test('planner confirmations use the in-app modal helpers', function () {
+  const modal = fs.readFileSync(path.join(root, 'uiModal.js'), 'utf8');
+  assertEqual(modal.indexOf('confirmDialog') !== -1, true, 'confirm helper');
+  assertEqual(modal.indexOf('promptDialog') !== -1, true, 'prompt helper');
+  assertEqual(practice.indexOf('askConfirm(') !== -1, true, 'practice uses askConfirm');
+  assertEqual(practice.indexOf('askPrompt(') !== -1, true, 'practice uses askPrompt');
+});
+
+test('drill detail uses dedicated age and duration badges', function () {
+  assertEqual(practice.indexOf("makeBadge('pbadge-age'") !== -1, true, 'age badge');
+  assertEqual(practice.indexOf("makeBadge('pbadge-dur'") !== -1, true, 'duration badge');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

@@ -4,6 +4,13 @@
 
 Numbering scheme: a minor update adds 0.1; a major update adds 1.0 and resets the minor to 0.
 
+## v1.11 — 2026-12-28 (minor) — Field layout, in-app dialogs, and print dates
+
+- On a phone, the drill library starts higher: filters scroll in one row and age/level stay side by side.
+- Save, clear, delete, and import now use in-app dialogs instead of the browser prompt boxes.
+- Status messages appear under the header so they no longer cover the practice plan.
+- Printed plans show a readable date, and drill detail badges use distinct age and duration colours.
+
 ## v1.10 — 2026-12-28 (minor) — Stations layout, modal access, and dugout tap targets
 
 - Stations mode now hides the sequential drill list, so the plan panel shows one layout at a time.

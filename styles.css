@@ -186,7 +186,16 @@ input[type="radio"] {
   box-shadow: 0 12px 40px rgba(0,0,0,0.3);
 }
 .modal-box h3 { margin-top: 0; }
+.modal-copy { margin: 0 0 0.85rem; line-height: 1.5; }
 .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap; }
+#util-prompt-input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+}
 
 /* ---------------- Print container (hidden on screen) ---------------- */
 .print-only { display: none; }
@@ -662,6 +671,8 @@ body.modal-open { overflow: hidden; }
 .pbadge-stage-beginner     { background: #dcfce7; color: #166534; }
 .pbadge-stage-intermediate { background: #fef3c7; color: #92400e; }
 .pbadge-stage-advanced     { background: #fee2e2; color: #991b1b; }
+.pbadge-age { background: #d1fae5; color: #065f46; }
+.pbadge-dur { background: #f3e8ff; color: #5b21b6; font-variant-numeric: tabular-nums; }
 
 /* ---- Add to plan button on drill card ---- */
 .pdrill-add-btn {
@@ -1073,9 +1084,9 @@ body.modal-open { overflow: hidden; }
 /* ---- Toast notification ---- */
 .pp-toast {
   position: fixed;
-  bottom: 1.25rem;
+  top: 5.25rem;
   left: 50%;
-  transform: translateX(-50%) translateY(1rem);
+  transform: translateX(-50%) translateY(-0.6rem);
   background: #1f2630;
   color: #fff;
   padding: 0.55rem 1.1rem;
@@ -1245,10 +1256,34 @@ body.modal-open { overflow: hidden; }
   .pplan-gallery { grid-template-columns: 1fr; }
   .proadmap-stages { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 720px) {
+  .pp-toast { top: 8rem; }
+}
 @media (max-width: 640px) {
   .practice-layout { gap: 0.5rem; }
+  .practice-view > .hint { display: none; }
   .pform-two-col { grid-template-columns: 1fr; }
+  .pform-filters { grid-template-columns: 1fr 1fr; }
   .proadmap-stages { grid-template-columns: 1fr; }
+  #pskill-chips,
+  #pint-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.2rem;
+    scrollbar-width: thin;
+  }
+  #pskill-chips .pchip,
+  #pint-chips .pchip {
+    flex: 0 0 auto;
+  }
+  .pdrill-cards-scroll { max-height: min(56vh, 460px); }
+  .pdrill-card-name,
+  .pplan-item-name,
+  .pstation-drill-name {
+    white-space: normal;
+  }
+  .pstation-head-btns { margin-left: auto; }
 }
 
 /* ===================================================================

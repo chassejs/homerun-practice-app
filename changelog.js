@@ -10,6 +10,18 @@ window.HRP_CHANGELOG = (function () {
 
   return [
     {
+      version: '1.11',
+      date: '2026-12-28',
+      type: 'minor',
+      title: 'Field layout, in-app dialogs, and print dates',
+      highlights: [
+        'On a phone, the drill library starts higher: filters scroll in one row and age/level stay side by side.',
+        'Save, clear, delete, and import now use in-app dialogs instead of the browser prompt boxes.',
+        'Status messages appear under the header so they no longer cover the practice plan.',
+        'Printed plans show a readable date, and drill detail badges use distinct age and duration colours.'
+      ]
+    },
+    {
       version: '1.10',
       date: '2026-12-28',
       type: 'minor',

@@ -411,8 +411,8 @@
       if (drill.stage) {
         bdgs.appendChild(makeBadge('pbadge-stage-' + drill.stage, STAGE_LABELS[drill.stage] || drill.stage));
       }
-      bdgs.appendChild(makeBadge('pbadge-low', drill.ageMin + '–' + drill.ageMax + 'U'));
-      bdgs.appendChild(makeBadge('pbadge-med', drill.durationMinutes + ' min'));
+      bdgs.appendChild(makeBadge('pbadge-age', drill.ageMin + '–' + drill.ageMax + 'U'));
+      bdgs.appendChild(makeBadge('pbadge-dur', drill.durationMinutes + ' min'));
       titleGroup.appendChild(bdgs);
 
       if (window.DRILL_VIDEOS_DATA && window.DRILL_VIDEOS_DATA[drill.id]) {
@@ -752,17 +752,58 @@
       updateBudget();
     }
 
+    function askConfirm(message, options) {
+      options = options || {};
+      if (window.HRP_MODAL && typeof window.HRP_MODAL.confirm === 'function') {
+        return window.HRP_MODAL.confirm({
+          title: options.title || 'Please confirm',
+          message: message,
+          okLabel: options.okLabel || 'Continue',
+          danger: !!options.danger
+        });
+      }
+      return Promise.resolve(window.confirm(message));
+    }
+
+    function askAlert(message, title) {
+      if (window.HRP_MODAL && typeof window.HRP_MODAL.alert === 'function') {
+        return window.HRP_MODAL.alert(message, title || 'Notice');
+      }
+      window.alert(message);
+      return Promise.resolve();
+    }
+
+    function askPrompt(message, defaultValue) {
+      if (window.HRP_MODAL && typeof window.HRP_MODAL.prompt === 'function') {
+        return window.HRP_MODAL.prompt({
+          title: 'Save plan',
+          message: message,
+          label: 'Plan name',
+          defaultValue: defaultValue || '',
+          emptyValue: 'My Plan',
+          okLabel: 'Save'
+        });
+      }
+      return Promise.resolve(window.prompt(message, defaultValue || '') );
+    }
+
     function clearPlan() {
       if (!planHasContent()) return;
-      if (!confirm('Clear the entire practice plan? This cannot be undone.')) return;
-      undoStack = [];
-      planItems = [];
-      stations.forEach(function (st) { st.drillIds = []; });
-      updateUndoBtn();
-      renderDrillCards();
-      renderModeUI();
-      updateBudget();
-      showToast('Plan cleared');
+      askConfirm('Clear the entire practice plan? This cannot be undone.', {
+        title: 'Clear plan',
+        okLabel: 'Clear plan',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        undoStack = [];
+        planItems = [];
+        stations.forEach(function (st) { st.drillIds = []; });
+        updateUndoBtn();
+        renderDrillCards();
+        renderModeUI();
+        updateBudget();
+        showToast('Plan cleared');
+      });
     }
 
     // ── Rendering: plan items ──────────────────────────────────────────────
@@ -957,9 +998,22 @@
         // Trim from the end; warn if the removed stations had drills.
         const removed = stations.slice(count);
         const hadDrills = removed.some(function (st) { return st.drillIds.length > 0; });
-        if (hadDrills && !confirm('Reducing the station count will remove ' + removed.length + ' station(s) and their assigned drills. Continue?')) {
-          const countInput = document.getElementById('pp-station-count');
-          if (countInput) countInput.value = String(stations.length);
+        if (hadDrills) {
+          askConfirm('Reducing the station count will remove ' + removed.length + ' station(s) and their assigned drills. Continue?', {
+            title: 'Remove stations',
+            okLabel: 'Remove stations',
+            danger: true
+          }).then(function (ok) {
+            const countInput = document.getElementById('pp-station-count');
+            if (!ok) {
+              if (countInput) countInput.value = String(stations.length);
+              return;
+            }
+            stations = stations.slice(0, count);
+            if (activeStationIndex >= stations.length) activeStationIndex = Math.max(0, stations.length - 1);
+            renderStations();
+            updateBudget();
+          });
           return;
         }
         stations = stations.slice(0, count);
@@ -1404,15 +1458,18 @@
 
     function savePlan() {
       if (!planHasContent()) { showToast('Nothing to save — add drills first'); return; }
-      const name = prompt('Name this plan (leave blank to overwrite "My Plan"):') || 'My Plan';
-      const saved = loadSavedPlans();
-      saved[name] = serializePlan();
-      try {
-        localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(saved));
-        showToast('“' + name + '” saved');
-      } catch (e) {
-        alert('Could not save — browser storage may be full.');
-      }
+      askPrompt('Leave the name blank to overwrite "My Plan".', '').then(function (name) {
+        if (name == null) return;
+        name = name || 'My Plan';
+        const saved = loadSavedPlans();
+        saved[name] = serializePlan();
+        try {
+          localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(saved));
+          showToast('“' + name + '” saved');
+        } catch (e) {
+          askAlert('Could not save — browser storage may be full.', 'Could not save');
+        }
+      });
     }
 
     function loadSavedPlans() {
@@ -1526,14 +1583,20 @@
         delBtn.className = 'btn-secondary btn-sm';
         delBtn.textContent = 'Delete';
         delBtn.addEventListener('click', function () {
-          if (!confirm('Delete saved plan "' + key + '"?')) return;
-          const updated = loadSavedPlans();
-          delete updated[key];
-          try {
-            localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(updated));
-          } catch (e) { /* storage write failure is non-fatal for a delete */ }
-          item.remove();
-          if (!Object.keys(updated).length) closeLoadModal();
+          askConfirm('Delete saved plan "' + key + '"?', {
+            title: 'Delete saved plan',
+            okLabel: 'Delete',
+            danger: true
+          }).then(function (ok) {
+            if (!ok) return;
+            const updated = loadSavedPlans();
+            delete updated[key];
+            try {
+              localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(updated));
+            } catch (e) { /* storage write failure is non-fatal for a delete */ }
+            item.remove();
+            if (!Object.keys(updated).length) closeLoadModal();
+          });
         });
 
         btnWrap.appendChild(loadBtn);
@@ -1614,7 +1677,7 @@
         blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         url = URL.createObjectURL(blob);
       } catch (e) {
-        alert('Could not prepare the export file.');
+        askAlert('Could not prepare the export file.', 'Export failed');
         return;
       }
 
@@ -1640,20 +1703,21 @@
         msg += ' ' + overwrites.length + ' existing plan' + (overwrites.length !== 1 ? 's share' : ' shares') +
           ' a name with an imported plan and will be overwritten.';
       }
-      if (!confirm(msg)) return;
-
-      const merged = Object.assign({}, existing, importedPlans);
-      try {
-        localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(merged));
-        showToast(names.length + ' plan' + (names.length !== 1 ? 's' : '') + ' imported');
-      } catch (e) {
-        alert('Could not save the imported plans — browser storage may be full.');
-        return;
-      }
-      // Refresh the Load modal in place if it's open so the new plans appear.
-      if (!document.getElementById('modal-overlay').classList.contains('hidden')) {
-        openLoadModal();
-      }
+      askConfirm(msg, { title: 'Import plans', okLabel: 'Import' }).then(function (ok) {
+        if (!ok) return;
+        const merged = Object.assign({}, existing, importedPlans);
+        try {
+          localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(merged));
+          showToast(names.length + ' plan' + (names.length !== 1 ? 's' : '') + ' imported');
+        } catch (e) {
+          askAlert('Could not save the imported plans — browser storage may be full.', 'Import failed');
+          return;
+        }
+        // Refresh the Load modal in place if it's open so the new plans appear.
+        if (!document.getElementById('modal-overlay').classList.contains('hidden')) {
+          openLoadModal();
+        }
+      });
     }
 
     function importSavedPlansFromFile(file) {
@@ -1664,11 +1728,11 @@
         try {
           data = JSON.parse(String(reader.result));
         } catch (e) {
-          alert('That file is not valid JSON.');
+          askAlert('That file is not valid JSON.', 'Import failed');
           return;
         }
         if (!data || typeof data !== 'object' || !data.plans || typeof data.plans !== 'object') {
-          alert('That file does not look like a Homerun Practice export.');
+          askAlert('That file does not look like a Homerun Practice export.', 'Import failed');
           return;
         }
 
@@ -1677,7 +1741,7 @@
         const result = compat ? compat.isImportCompatible(importedDataVersion) : { status: 'compatible' };
 
         if (result.status === 'incompatible') {
-          alert(result.message || 'This export is not compatible with this version of the app.');
+          askAlert(result.message || 'This export is not compatible with this version of the app.', 'Import failed');
           return;
         }
 
@@ -1696,7 +1760,7 @@
         mergeImportedPlans(normalized);
       };
       reader.onerror = function () {
-        alert('Could not read that file.');
+        askAlert('Could not read that file.', 'Import failed');
       };
       reader.readAsText(file);
     }
@@ -1736,7 +1800,7 @@
       const hdrMeta = document.createElement('p');
       hdrMeta.className = 'pp-print-meta';
       const metaParts = [];
-      if (planMeta.date)     metaParts.push(planMeta.date);
+      if (planMeta.date)     metaParts.push(formatPlanDate(planMeta.date));
       if (planMeta.start)    metaParts.push('Start: ' + planMeta.start);
       if (planMeta.duration) metaParts.push('Duration: ' + planMeta.duration + ' min');
       if (planMeta.location) metaParts.push(planMeta.location);
@@ -1892,6 +1956,16 @@
 
       root.style.display = 'block';
       window.print();
+    }
+
+    function formatPlanDate(iso) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const parts = String(iso || '').split('-');
+      if (parts.length < 3) return iso || '';
+      const month = parseInt(parts[1], 10);
+      const day = parseInt(parts[2], 10);
+      if (!month || !day || month < 1 || month > 12) return iso;
+      return day + ' ' + months[month - 1] + ' ' + parts[0];
     }
 
     function formatMinutes(totalMin) {
